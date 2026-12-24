@@ -32,7 +32,7 @@ const BODY = {
     s.colour(CARBON).box(0.08, 0.5, 0.18, 0, 0.6, -2.42);
     s.colour('#ff5a3c').box(0.1, 0.12, 0.04, 0, 0.36, -2.62); // rain light
     for (const k of [1, -1]) for (const [z, y] of [[1.72, 0.34], [-1.62, 0.36]]) s.colour(CARBON).box(0.62, 0.04, 0.06, k * 0.45, y, z);
-    return { wheels: [[0.83, 0.34, 1.72, 0.33, 0.32], [0.8, 0.35, -1.62, 0.34, 0.4]], eye: [0, 1.42, -0.95], length: 5.4 };
+    return { wheels: [[0.83, 0.34, 1.72, 0.33, 0.32], [0.8, 0.35, -1.62, 0.34, 0.4]], eye: [0, 1.38, -0.55], length: 5.4 };
   },
   gt(s) {
     s.colour(CARBON).box(1.9, 0.1, 4.4, 0, 0.15, 0);
@@ -81,8 +81,9 @@ export class Car {
     this.wheels = [];
     this.ghost = ghost;
     this.material = ghost
-      ? new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, depthWrite: false })
+      ? new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide })
       : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+    this.mask = ghost && new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
     this.spin = 0;
     this.lean = 0;
     this.dive = 0;
@@ -101,6 +102,13 @@ export class Car {
     const add = (parent, g) => {
       const m = new THREE.Mesh(g, this.material);
       m.castShadow = !this.ghost;
+      if (this.ghost) {
+        // fill the depth buffer first, so the ghost is one clean shape
+        const mask = new THREE.Mesh(g, this.mask);
+        mask.renderOrder = 3;
+        m.renderOrder = 4;
+        parent.add(mask);
+      }
       parent.add(m);
       return m;
     };
@@ -109,7 +117,9 @@ export class Car {
       for (const k of [1, -1]) {
         const hub = new THREE.Group();
         hub.position.set(k * x, y, z);
-        const tyre = add(hub, new Solid().colour(TYRE).wheel(r, w, 0, 0, 0).geometry());
+        const tyre = new THREE.Group();
+        hub.add(tyre);
+        add(tyre, new Solid().colour(TYRE).wheel(r, w, 0, 0, 0).geometry());
         this.root.add(hub);
         this.wheels.push({ hub, tyre, r, front: axle === 0 });
       }

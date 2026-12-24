@@ -9,9 +9,10 @@ const up = new V(0, 1, 0);
 export class Rig {
   constructor(camera) {
     this.camera = camera;
-    this.from = { p: new V(), q: new THREE.Quaternion(), fov: 40 };
+    this.from = { p: new V(), look: new V(), up: new V(), fov: 40 };
+    this.look = new V();
+    this.up = new V(0, 0, -1);
     this.goal = { p: new V(0, 1500, 0.01), look: new V(), fov: 40, up: new V(0, 0, -1) };
-    this.q = new THREE.Quaternion();
     this.m = new THREE.Matrix4();
     this.blend = 1;
     this.duration = 1;
@@ -23,27 +24,31 @@ export class Rig {
   /** Start gliding from wherever the camera is now. */
   glide(seconds) {
     this.from.p.copy(this.camera.position);
-    this.from.q.copy(this.camera.quaternion);
+    this.from.look.copy(this.look);
+    this.from.up.copy(this.up);
     this.from.fov = this.camera.fov;
     this.blend = seconds > 0 ? 0 : 1;
     this.duration = seconds || 1;
   }
 
   update(dt) {
-    const { camera, goal } = this;
-    this.q.setFromRotationMatrix(this.m.lookAt(goal.p, goal.look, goal.up));
+    const { camera, goal, from, look, up: tilt } = this;
     if (this.blend < 1) {
       this.blend = Math.min(1, this.blend + dt / this.duration);
       const b = this.blend;
       const e = b * b * b * (b * (b * 6 - 15) + 10);
-      camera.position.lerpVectors(this.from.p, goal.p, e);
-      camera.quaternion.slerpQuaternions(this.from.q, this.q, e);
-      camera.fov = this.from.fov + (goal.fov - this.from.fov) * e;
+      camera.position.lerpVectors(from.p, goal.p, e);
+      // turn to the new subject a little before arriving, so it stays in frame
+      look.lerpVectors(from.look, goal.look, 1 - (1 - e) ** 1.7);
+      tilt.lerpVectors(from.up, goal.up, e).normalize();
+      camera.fov = from.fov + (goal.fov - from.fov) * e;
     } else {
       camera.position.copy(goal.p);
-      camera.quaternion.copy(this.q);
+      look.copy(goal.look);
+      tilt.copy(goal.up);
       camera.fov = goal.fov;
     }
+    camera.quaternion.setFromRotationMatrix(this.m.lookAt(camera.position, look, tilt));
   }
 
   // ---------- views ----------
@@ -88,7 +93,7 @@ export class Rig {
     const dx = nx * Math.cos(swing) - ny * Math.sin(swing), dy = nx * Math.sin(swing) + ny * Math.cos(swing);
     const cx = track.x[i] + nx * 16, cy = track.y[i] + ny * 16;
     g.look.set(cx, track.z[i], -cy);
-    g.p.set(cx + dx * 105 * far, track.z[i] + 82 * far, -(cy + dy * 105 * far));
+    g.p.set(cx + dx * 84 * far, track.z[i] + 66 * far, -(cy + dy * 84 * far));
     g.fov = 38;
     g.up.copy(up);
   }
@@ -116,7 +121,7 @@ export class Rig {
     g.p.set(pose.x + c * ez - s * ex, pose.z + ey + Math.sin(pose.pitch) * ez, -(pose.y + s * ez + c * ex));
     const into = Math.max(-0.35, Math.min(0.35, pose.kappa * 9));
     const a = pose.heading + into;
-    g.look.set(g.p.x + Math.cos(a) * 20, g.p.y + Math.sin(pose.pitch) * 20 - (car.model === 'formula' ? 3.4 : 1.3), g.p.z - Math.sin(a) * 20);
+    g.look.set(g.p.x + Math.cos(a) * 20, g.p.y + Math.sin(pose.pitch) * 20 - (car.model === 'formula' ? 3 : 1.3), g.p.z - Math.sin(a) * 20);
     this.jitter(g.p, pose.v, 0.006);
     g.fov = 72;
     g.up.set(Math.sin(pose.heading) * pose.ay * 0.0016, 1, Math.cos(pose.heading) * pose.ay * 0.0016).normalize();
@@ -140,7 +145,7 @@ export class Rig {
     }
     g.look.set(pose.x, pose.z + 0.6, -pose.y);
     const d = g.p.distanceTo(g.look);
-    g.fov = Math.max(9, Math.min(52, (2 * Math.atan(9 / d) * 180) / Math.PI));
+    g.fov = Math.max(7, Math.min(50, (2 * Math.atan(6.2 / d) * 180) / Math.PI));
     g.up.copy(up);
     return cut;
   }
@@ -150,7 +155,7 @@ export class Rig {
     if (fresh) this.lag = pose.heading;
     this.lag += angle(pose.heading - this.lag) * (1 - Math.exp(-dt * 1.1));
     const c = Math.cos(this.lag), s = Math.sin(this.lag);
-    g.p.set(pose.x - c * 62 - s * 22, pose.z + 48, -(pose.y - s * 62 + c * 22));
+    g.p.set(pose.x - c * 42 - s * 17, pose.z + 30, -(pose.y - s * 42 + c * 17));
     g.look.set(pose.x + c * 14, pose.z, -(pose.y + s * 14));
     g.fov = 40;
     g.up.copy(up);

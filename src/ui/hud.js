@@ -64,8 +64,9 @@ export class Trace {
     const total = now.total ?? now.iteration;
     const best = now.line.time;
     const top = worst ?? frames[0].line.time;
+    const range = 1.12 * Math.max(0.5, top - frames[frames.length - 1].line.time);
     const X = (i) => 4 * dpr + (Math.log(1 + i) / Math.log(1 + total)) * (w - 90 * dpr);
-    const Y = (t) => 12 * dpr + ((top - t) / (top * 0.2)) * (h - 40 * dpr);
+    const Y = (t) => 12 * dpr + ((top - t) / range) * (h - 24 * dpr);
     c.strokeStyle = '#c6a6ff'; c.lineWidth = 3 * dpr; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(X(0), Y(top));
     for (const f of frames) { if (f.iteration > now.iteration) break; c.lineTo(X(f.iteration), Y(f.line.time)); }

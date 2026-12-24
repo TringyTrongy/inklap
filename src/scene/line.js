@@ -32,7 +32,7 @@ export class RacingLine {
     this.mesh = null;
     this.strands = [];
     this.strandMaterial = new THREE.MeshBasicMaterial({
-      color: '#c9ccff', transparent: true, opacity: 0.65, depthWrite: false, side: THREE.DoubleSide,
+      color: '#c9ccff', transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7,
     });
   }
@@ -86,7 +86,7 @@ export class RacingLine {
   addStrand(line) {
     const { z, n } = this.track;
     const pos = new Float32Array((n + 1) * 6);
-    const w = 0.17;
+    const w = 0.2;
     for (let k = 0; k <= n; k++) {
       const i = k % n, h = (i + n - 1) % n, j = (i + 1) % n;
       const tx = line.x[j] - line.x[h], ty = line.y[j] - line.y[h], m = Math.hypot(tx, ty) || 1;

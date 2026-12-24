@@ -85,10 +85,10 @@ fieldset input:checked + span { background: var(--ink); color: var(--paper); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* while solving, the clock is the show */
-[data-phase='solve'] .strip { grid-template-columns: auto 1fr; height: clamp(150px, 26vh, 220px); }
+[data-phase='solve'] .strip { grid-template-columns: auto 1fr; grid-template-rows: minmax(0, 1fr); height: clamp(150px, 26vh, 220px); }
 [data-phase='solve'] .dials { display: none; }
 [data-phase='solve'] #lap { font-size: clamp(84px, 17vh, 150px); min-width: 3.1em; }
-[data-phase='solve'] #trace { height: 100%; }
+[data-phase='solve'] #trace { height: 100%; min-height: 0; }
 .strip { transition: opacity 0.35s, height 0.5s; }
 
 /* ---------- which parts show when ---------- */
@@ -135,7 +135,8 @@ body:not([data-phase='draw']) .invite,
 }
 
 @media (max-width: 900px) {
-  [data-phase='solve'] .strip { height: 210px; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  [data-phase='solve'] .strip { height: 210px; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  [data-phase='solve'] #trace { grid-row: 2; }
   [data-phase='solve'] .clock { display: block; }
   [data-phase='solve'] #lap { font-size: 84px; }
   [data-phase='solve'] #delta { margin-top: 8px; font-size: 19px; }

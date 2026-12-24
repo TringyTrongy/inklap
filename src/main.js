@@ -301,7 +301,7 @@ canvas.addEventListener('pointercancel', () => { stroke = null; pen.set([]); doc
 // a quiet demonstration on the blank map: a loop that draws itself
 const demo = { t: 0, points: SAMPLES.crossover };
 function drawDemo(dt) {
-  if (stroke) return;
+  if (stroke || demo.off) return;
   demo.t += dt;
   const T = demo.t % 7;
   const cut = Math.floor(demo.points.length * Math.min(1, T / 4.4));
@@ -585,6 +585,8 @@ function tickSolve() {
     state.lap = null;
     state.t = 0;
     adopt(done.line);
+    // join the lap just before the corner on screen, so the car drives into the shot
+    state.t = (state.lap.timeAt(state.hero.at) - 2.5 + state.lap.time) % state.lap.time;
     stage.scale.y = 1;
     car.root.visible = ghost.root.visible = true;
     setPhase('ride');
@@ -645,7 +647,7 @@ function frame(dt, draw = true) {
   scene.fog.near = mix(320, 6000, map);
   scene.fog.far = mix(1750, 12000, map);
   const riding = state.phase === 'ride' || state.phase === 'drive';
-  line.width.value = mix(state.phase === 'solve' || state.view === 'helicopter' ? 1.8 : 0.9, 9, map);
+  line.width.value = mix(state.phase === 'solve' || state.view === 'helicopter' ? 2 : 0.9, 9, map);
   line.alpha.value = riding && (state.view === 'onboard' || state.view === 'chase') ? 0.8 : 1;
   if (riding) {
     const big = state.view === 'map' ? mix(1, 15, map) : 1;
@@ -686,7 +688,7 @@ let shift = 0, panels = {};
 function measure() {
   const strip = $('strip').offsetHeight;
   const choices = $('choices');
-  const bottom = innerHeight - choices.offsetTop;
+  const bottom = choices.offsetHeight ? innerHeight - choices.offsetTop : strip;
   panels = { draw: 0, build: 0, solve: Math.min(230, Math.max(150, innerHeight * 0.26)), ride: innerWidth < 900 ? bottom : strip + 20 };
   panels.drive = innerWidth < 900 ? strip + 60 : panels.ride;
 }
@@ -753,5 +755,5 @@ rig.sheet(camera.aspect, camera.aspect < 1 ? 700 : 800);
 
 if (new URLSearchParams(location.search).has('step')) {
   // hand-cranked mode, for tests and for rendering clips frame by frame
-  window.inklap = { frame, get driver() { return driver; }, controls, startDriving, finishLap, state, rig, setView, setVehicle, setWet, construct, finishStroke, startAgain, SAMPLES, renderer };
+  window.inklap = { frame, get driver() { return driver; }, controls, pen, demo, startDriving, finishLap, state, rig, setView, setVehicle, setWet, construct, finishStroke, startAgain, SAMPLES, renderer };
 } else requestAnimationFrame((t) => { last = t; loop(t); });

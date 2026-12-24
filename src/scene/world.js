@@ -190,7 +190,7 @@ export class World {
     const leaf = new Solid().colour('#6d5340').box(0.5, 2.6, 0.5, 0, 1, 0).geometry();
     const broad = merge(leaf, paint(round, '#7fb069'));
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    const MAX = 5600;
+    const MAX = matchMedia('(pointer: coarse)').matches ? 2200 : 5600; // phones get thinner woods
     this.trees = [fir.geometry(), broad].map((g) => {
       const m = new THREE.InstancedMesh(g, material, MAX);
       m.castShadow = true;
