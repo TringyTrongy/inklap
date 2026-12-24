@@ -709,9 +709,14 @@ function loop(now) {
   requestAnimationFrame(loop);
   const raw = (now - last) / 1000;
   last = now;
-  if (raw > 0.024 && raw < 0.2) slow++; else slow = Math.max(0, slow - 1);
-  if (slow > 45 && quality > 0.8) { quality = Math.max(0.8, quality * 0.8); slow = 0; resize(); }
-  frame(Math.min(0.05, raw));
+  // after a second and a half of missed frames, draw less: fewer pixels first, then no shadows
+  if (raw < 1) slow = raw > 0.024 ? slow + raw : Math.max(0, slow - raw * 0.5);
+  if (slow > 1.5) {
+    slow = 0;
+    if (quality > 0.65) { quality = Math.max(0.65, quality * 0.75); resize(); }
+    else if (sun.castShadow) sun.castShadow = false;
+  }
+  frame(Math.min(0.1, raw));
 }
 
 // ---------- go ----------
