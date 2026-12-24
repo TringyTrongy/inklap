@@ -75,6 +75,12 @@ fieldset input:checked + span { background: var(--ink); color: var(--paper); }
 .result p { margin-top: 14px; font: 600 20px/1.2 var(--cond); }
 .result b { color: #c6a6ff; font-weight: 800; }
 
+.unsupported { display: none; position: absolute; inset: 0; padding: 84px var(--edge) 24px; overflow: auto; }
+.unsupported h2 { font: 800 clamp(44px, 7vw, 84px)/0.9 var(--cond); letter-spacing: -0.02em; }
+.unsupported p { margin: 18px 0; max-width: 38em; }
+.unsupported img { width: min(720px, 100%); border-radius: 9px; display: block; }
+[data-phase='unsupported'] .unsupported { display: block; }
+
 .toast { position: absolute; left: 50%; top: 74px; transform: translate(-50%, -12px); max-width: min(440px, calc(100% - 32px)); padding: 12px 16px; border-radius: 7px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -89,6 +95,7 @@ fieldset input:checked + span { background: var(--ink); color: var(--paper); }
 .strip, .choices, .actions { transition: opacity 0.35s; }
 body:not([data-phase='draw']) .invite,
 [data-phase='draw'] :is(.strip, .choices, .actions, #facts),
+[data-phase='unsupported'] :is(.strip, .choices, .actions, #facts),
 [data-phase='build'] :is(.strip, .choices, .actions),
 [data-phase='drive'] :is(#cars, #wet),
 [data-phase='solve'] :is(.choices, .dials) { opacity: 0; visibility: hidden; pointer-events: none; }
