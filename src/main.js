@@ -165,7 +165,10 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'done') {
     state.solved = true;
     state.controls = data.line.controls;
-    if (state.phase === 'ride') adopt(data.line);
+    if (state.phase === 'ride') {
+      adopt(data.line);
+      if (state.driveNext) { state.driveNext = false; startDriving(); }
+    }
   } else if (state.phase === 'ride') {
     line.update(data.line);
   }
@@ -251,7 +254,7 @@ function startAgain() {
   job++;
   setPhase('draw');
   document.body.classList.remove('drawing');
-  state.track = state.lap = state.centre = null;
+  state.track = state.lap = state.centre = state.code = null;
   car.root.visible = ghost.root.visible = false;
   line.clear();
   pen.set([]);
@@ -260,7 +263,6 @@ function startAgain() {
   stage.scale.y = 0.001;
   rig.glide(calm ? 0 : 1.4);
   demo.t = 0;
-  history.replaceState(null, '', location.pathname + location.search);
 }
 
 // ---------- drawing ----------
@@ -366,6 +368,7 @@ function record(time) {
 
 function startDriving() {
   if (!state.lap) return;
+  if (!state.solved) { state.driveNext = true; return; } // a new car or rain is still being solved
   driver = new Driver(state.track, compiled, world, state.lap);
   controls.begin();
   setPhase('drive');
@@ -488,7 +491,10 @@ function toast(text, time = 3600) {
   toastTimer = setTimeout(() => el.classList.remove('on'), time);
 }
 
-$('again').addEventListener('click', startAgain);
+$('again').addEventListener('click', () => {
+  startAgain();
+  history.replaceState(null, '', location.pathname + location.search);
+});
 $('wet').addEventListener('click', () => setWet(!state.wet));
 $('share').addEventListener('click', async () => {
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -751,6 +757,11 @@ function openLink() {
   }
 }
 openLink();
+addEventListener('hashchange', () => {
+  if (new URLSearchParams(location.hash.slice(1)).get('c') === state.code) return;
+  if (state.phase !== 'draw') startAgain();
+  openLink();
+});
 rig.sheet(camera.aspect, camera.aspect < 1 ? 700 : 800);
 
 if (new URLSearchParams(location.search).has('step')) {

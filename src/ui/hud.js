@@ -65,7 +65,7 @@ export class Trace {
     const best = now.line.time;
     const top = worst ?? frames[0].line.time;
     const range = 1.12 * Math.max(0.5, top - frames[frames.length - 1].line.time);
-    const X = (i) => 4 * dpr + (Math.log(1 + i) / Math.log(1 + total)) * (w - 90 * dpr);
+    const X = (i) => 4 * dpr + (Math.log(1 + i) / Math.log(1 + total)) * (w - 118 * dpr);
     const Y = (t) => 12 * dpr + ((top - t) / range) * (h - 24 * dpr);
     c.strokeStyle = '#c6a6ff'; c.lineWidth = 3 * dpr; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(X(0), Y(top));
@@ -75,7 +75,7 @@ export class Trace {
     c.beginPath(); c.arc(X(now.iteration), Y(best), 5 * dpr, 0, 7); c.fill();
     c.font = `600 ${17 * dpr}px "Sofia Sans Extra Condensed Variable", sans-serif`;
     c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText(`${now.iteration.toLocaleString('en')} lines tried`, Math.min(w - 92 * dpr, X(now.iteration) + 12 * dpr), Y(best));
+    c.fillText(`${now.iteration.toLocaleString('en')} lines tried`, X(now.iteration) + 12 * dpr, Y(best));
     c.textBaseline = 'alphabetic';
   }
 

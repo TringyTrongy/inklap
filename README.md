@@ -4,11 +4,13 @@
 
 [Try it](https://tringytrongy.github.io/inklap/) (works on a phone too)
 
-![A formula car passing under a bridge on a circuit drawn in Inklap](public/preview.jpg)
+![A formula car on a circuit drawn in Inklap, with the solved line painted on the road](public/preview.jpg)
 
 Scribble one closed loop on the map. It becomes a 3D race track over rolling hills, with kerbs, barriers and a bridge wherever you crossed your own line. A lap time simulator then finds the fastest way round it while you watch, and a car drives the result. After that you can get in and try to match it.
 
 Everything runs in the browser. There is no server, no game engine, no pre-computed tracks and no 3D model files. The only runtime dependency is three.js for drawing.
+
+![The racing line being solved. Pale strands are the lines it tried on the way.](docs/solving.jpg)
 
 ## What to look for
 
