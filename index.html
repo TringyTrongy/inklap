@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inklap: draw a circuit, watch the fastest lap work itself out</title>
+<meta name="description" content="Draw any loop. It becomes a 3D race track, and a lap time simulator finds the fastest line round it in your browser.">
+<meta name="theme-color" content="#a8d08d">
+<meta property="og:title" content="Inklap: draw a circuit, watch the fastest lap work itself out">
+<meta property="og:description" content="Draw any loop. It becomes a 3D race track, and a lap time simulator finds the fastest line round it in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tringytrongy.github.io/inklap/">
+<meta property="og:image" content="https://tringytrongy.github.io/inklap/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body data-phase="draw">
+<canvas id="view" aria-label="A map of rolling hills. Draw a closed loop on it with a mouse, finger or pen."></canvas>
+
+<header class="sheet-title">
+  <h1>Inklap</h1>
+  <p id="facts"></p>
+</header>
+
+<section class="invite" id="invite">
+  <h2>Draw a circuit</h2>
+  <p>One loop, any shape. It turns into a race track, and the fastest way round it gets worked out in front of you.</p>
+  <div class="samples"><span>Or start with</span>
+    <button type="button" data-sample="crossover">Crossover</button>
+    <button type="button" data-sample="harbour">Harbour</button>
+    <button type="button" data-sample="ridge">Ridge run</button>
+  </div>
+</section>
+
+<div class="actions">
+  <button type="button" id="again">Draw another</button>
+  <button type="button" id="share">Copy link</button>
+  <button type="button" id="sound" aria-pressed="false">Sound off</button>
+</div>
+
+<div class="choices" id="choices">
+  <fieldset id="cars"><legend>Car</legend></fieldset>
+  <fieldset id="cams"><legend>View</legend></fieldset>
+  <button type="button" id="wet" aria-pressed="false" class="chip">Rain</button>
+  <button type="button" id="drive" class="chip strong">Drive it yourself</button>
+</div>
+
+<section class="strip" id="strip">
+  <div class="clock">
+    <output id="lap">0:00.000</output>
+    <p id="delta"></p>
+  </div>
+  <canvas id="trace" role="slider" tabindex="0" aria-label="Position in the lap" aria-valuemin="0" aria-valuemax="100"></canvas>
+  <div class="dials">
+    <div class="speed"><output id="speed">0</output><span>km/h</span></div>
+    <div class="gear"><output id="gear">1</output><span>gear</span></div>
+    <canvas id="grip" width="120" height="120" role="img" aria-label="Grip in use"></canvas>
+  </div>
+</section>
+
+<section class="result" id="result" role="status">
+  <output id="resultTime"></output>
+  <p id="resultNote"></p>
+</section>
+
+<p class="toast" id="toast" role="status"></p>
+<noscript>Inklap needs JavaScript and WebGL.</noscript>
+</body>
+</html>
